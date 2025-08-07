@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Effervescing Blue Atoms</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+    }
+    canvas {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      /*border: 3px solid red;*/
+      transform: rotate(135deg);
+      transform-origin: bottom left;
+    }
+
+    canvas#myCanvas {
+      position: relative;
+      bottom: 13rem;
+      margin-left: 500px;
+      /*background: lime;*/
+    }
+  </style>
+</head>
+<body>
+  <canvas id="myCanvas" width="700" height="350"></canvas>
+
+<script>
+  const canvas = document.getElementById("myCanvas");
+  const ctx = canvas.getContext("2d");
+
+  const width = canvas.width;
+  const height = canvas.height;
+
+  const particles = [];
+
+  class Particle {
+    constructor(x, y) {
+      this.x = x;
+      this.y = y;
+      this.size = Math.random() * 8 + 6; // 🔹 Bigger atoms (6px to 14px)
+      this.opacity = Math.random() * 0.5 + 0.5;
+      this.speedY = -(Math.random() * 0.5 + 0.2); // 🔁 Reverse vertical (falling)
+      this.speedX = -(Math.random() * 0.5);       // 🔁 Reverse horizontal (leftward)
+    }
+
+    update() {
+      this.y -= this.speedY; // Because speedY is negative, this moves down
+      this.x -= this.speedX;
+      this.opacity -= 0.001;
+      if (this.opacity < 0) this.opacity = 0;
+    }
+
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(72, 154, 220, ${this.opacity})`;
+      ctx.fill();
+    }
+  }
+
+  function generateParticles(count) {
+    for (let i = 0; i < count; i++) {
+      // Still biased toward top-right now (to fall down-left)
+      const x = width - Math.pow(Math.random(), 2) * width;
+      const y = Math.pow(Math.random(), 2) * height;
+      particles.push(new Particle(x, y));
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, width, height);
+
+    for (let i = 0; i < particles.length; i++) {
+      particles[i].update();
+      particles[i].draw();
+
+      if (particles[i].opacity <= 0) {
+        particles.splice(i, 1);
+        i--;
+      }
+    }
+
+    // 🔹 Generate fewer particles
+    generateParticles(1);
+
+    requestAnimationFrame(animate);
+  }
+
+  // 🔹 Start with fewer particles
+  generateParticles(80);
+  animate();
+</script>
+
+</body>
+</html>
